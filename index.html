@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simple BlockChain Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-gradient-to-br from-zinc-700 via-zinc-950 to-zinc-800 text-zinc-100">
+    <div class="min-h-screen flex items-start justify-center px-4 py-10">
+      <div class="w-full max-w-xl">
+        <header class="mb-6 text-center">
+          <h1 class="text-3xl md:text-4xl font-semibold tracking-tight text-zinc-50">
+            🔗 Simple Blockchain Simulator
+          </h1>
+        </header>
+
+        <main class="space-y-6">
+          <section class="border border-zinc-800/80 bg-zinc-900/80 p-4 md:p-6">
+            <form id="submitForm">
+              <div>
+                <div class="mt-2 flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="text"
+                    name="data"
+                    id="data"
+                    placeholder="Input Data"
+                    class="flex-1 border border-zinc-700 bg-zinc-950/60 px-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-300/70 focus:border-zinc-200/70"
+                    required
+                  />
+                  <button
+                    type="submit"
+                    class="inline-flex items-center justify-center bg-zinc-100 px-4 py-2.5 text-sm font-medium text-zinc-900 transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-zinc-200 focus-visible:ring-offset-zinc-950"
+                  >
+                    Add block
+                  </button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <section
+            id="app"
+            class="border border-zinc-800/80 bg-zinc-900/80 p-4 md:p-5 flex flex-col max-h-[28rem]"
+          >
+            <h2 class="text-xs font-semibold tracking-[0.18em] text-zinc-400 uppercase">Chain</h2>
+            <ul id="inputs" class="mt-4 space-y-3 overflow-y-auto pr-1 list-none"></ul>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="application/javascript">
+      const inputDatas = [];
+      const inputList = document.getElementById('inputs');
+
+      const generateSimpleHash = (length) => {
+        let result = '';
+        while (result.length < length) {
+          result += Math.random().toString(36).substring(2);
+        }
+        return result.substring(0, length);
+      };
+
+      const addNewData = (inputText) => {
+        const prevHash = inputDatas.length ? inputDatas[inputDatas.length - 1].hash : 'HASH-0000';
+        const newHash = `HASH-${generateSimpleHash(6)}`;
+
+        inputDatas.push({
+          blockNumber: inputDatas.length + 1,
+          data: inputText,
+          prevHash: prevHash,
+          hash: newHash,
+        });
+
+        const listElem = document.createElement('li');
+        listElem.className =
+          'border border-zinc-800 bg-zinc-950/70 px-3.5 py-3 text-xs text-zinc-50';
+
+        const headerRow = document.createElement('div');
+        headerRow.className = 'flex items-center justify-between gap-3';
+
+        const blockNum = document.createElement('div');
+        blockNum.className =
+          'text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-zinc-300';
+        blockNum.textContent = `Block #${inputDatas.length}`;
+
+        const hash = document.createElement('p');
+        hash.className = 'text-[0.7rem] font-mono  truncate text-yellow-400';
+        hash.textContent = newHash;
+
+        headerRow.appendChild(blockNum);
+        headerRow.appendChild(hash);
+
+        const data = document.createElement('p');
+        data.className = 'mt-2 text-sm text-zinc-100 break-words';
+        data.textContent = `Data: ${inputText}`;
+
+        const prevHashElem = document.createElement('p');
+        prevHashElem.className = 'mt-1 text-[0.7rem] text-zinc-100 font-mono truncate';
+        prevHashElem.textContent = `Prev Hash: ${prevHash}`;
+
+        listElem.appendChild(headerRow);
+        listElem.appendChild(data);
+        listElem.appendChild(prevHashElem);
+
+        inputList.appendChild(listElem);
+
+        // console.log('inputDatas ', inputDatas);
+      };
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+
+        const inputData = formData.get('data');
+        if (!inputData || !inputData.trim()) return;
+
+        document.getElementById('data').value = '';
+        addNewData(inputData.trim());
+      };
+
+      const form = document.getElementById('submitForm');
+      form.addEventListener('submit', handleSubmit);
+    </script>
+  </body>
+</html>
